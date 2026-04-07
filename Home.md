@@ -2,7 +2,7 @@
 
 Esta es la base de conocimiento principal para el proyecto **Banking-App**, donde documentamos nuestra arquitectura, decisiones técnicas, guías de desarrollo y flujos de procesos.
 
-## 📌 Especificaciones y Diseño
+##  Especificaciones y Diseño
 
 Toda la documentación inicial y arquitectura del sistema:
 * [[1. Propuesta General|1.-Propuesta]]: Visión general y objetivos.
@@ -15,7 +15,7 @@ Toda la documentación inicial y arquitectura del sistema:
 * [[8. Estrategia de Testing|8.-Estrategia-de-Testing]]: Cobertura general (E2E, Integración, Unitario).
 * [[9. DevOps y Deployment|9.-DevOps-y-Deployment]]: CI/CD y automatización.
 
-## 🛠️ Flujo de Trabajo y Buenas Prácticas (TDD)
+##  Flujo de Trabajo y Buenas Prácticas (TDD)
 
 Ejemplo de **Test-Driven Development (TDD)** para el desarrollo de todas las funcionalidades. Empieza aquí:
 * [[Criterios de Aceptación|criterios-de-aceptacion]]: Cómo definimos cuándo una tarea está lista.
