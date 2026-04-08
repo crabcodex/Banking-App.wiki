@@ -8,7 +8,7 @@ En CQRS, para leer datos no usamos el Agregado de Dominio (Account), sino un Mod
 
 Antes de tocar la implementación de las clases o de la base de datos, escribimos un test de integración que simula el ciclo de vida completo: emite comandos para abrir cuentas, las proyecta a la tabla de lectura, e intenta consultarlas usando SearchAccountsHandler.
 
-`	ypescript
+```	typescript
 // packages/contexts/accounts/__tests__/integration/SearchAccountsFlow.test.ts
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SearchAccountsHandler } from '../../src/application/queries/SearchAccountsHandler';
@@ -42,7 +42,7 @@ describe('SearchAccounts - Flujo de integración', () => {
     expect(result.total).toBe(1);
   });
 });
-`
+```
 
 > **Resultado TDD:** [RED] **FALLA.** En este punto SearchAccountsHandler no existe o el objeto result es undefined. No tenemos un Repositorio que maneje la búsqueda.
 
@@ -51,7 +51,7 @@ describe('SearchAccounts - Flujo de integración', () => {
 Para que el caso base pase, creamos el DrizzleAccountReadRepository y conectamos nuestra consulta.
 Implementamos la búsqueda básica de "customerId":
 
-`	ypescript
+```	typescript
 // packages/contexts/accounts/src/infrastructure/persistence/DrizzleAccountReadRepository.ts
 import { eq } from 'drizzle-orm';
 import { readAccounts } from '../schemas';
@@ -69,7 +69,7 @@ export class DrizzleAccountReadRepository {
     return { items: rows, total: rows.length, limit: 20, offset: 0 };
   }
 }
-`
+```
 
 > **Resultado TDD:** [GREEN] **PASA.** Solucionamos el test mínimo. 
 
@@ -78,7 +78,7 @@ export class DrizzleAccountReadRepository {
 Una de las ventajas del TDD es que nos permite refactorizar (mejorar la estructura del código) con seguridad, añadiendo nuevos comportamientos. ¿Qué pasa si filtramos por tipo de cuenta usando IN?
 
 **Escribimos otro Test (Red):**
-`	ypescript
+```	typescript
   it('debe filtrar por tipo de cuenta con operador IN', async () => {
     await openAndProject({ customerId: 'cust-1', type: 'AHORRO' });
     await openAndProject({ customerId: 'cust-1', type: 'CHEQUES' });
@@ -95,11 +95,11 @@ Una de las ventajas del TDD es que nos permite refactorizar (mejorar la estructu
     const result = await searchHandler.execute(query);
     expect(result.items[0].type).toBe('AHORRO');
   });
-`
+```
 
 Para que esta prueba pase (Green), nuestra lógica del Repositorio ya no puede ser un simple eq(). Refactorizamos construyendo parámetros variables para Drizzle (inArray, eq, like):
 
-`	ypescript
+```	typescript
 // Refactorización en DrizzleAccountReadRepository
 const whereFilters = criteria.filters.map(f => {
   if (f.operator === 'IN') return inArray(readAccounts[f.field], f.value);
@@ -107,13 +107,13 @@ const whereFilters = criteria.filters.map(f => {
   // ...
 });
 // inyectar a Drizzle con and(...whereFilters)
-`
+```
 
 ## FASE 4: Validaciones y Edge Cases (Escenarios Negativos)
 
 El TDD exige probar lo que **no** debe pasar. Sabemos que no se debe poder filtrar arbitrariamente cualquier campo (por cuestiones de performance / evitar data leak).
 
-`	ypescript
+```	typescript
   it('debe rechazar campo de filtro no permitido (Error Controlado)', async () => {
     const query: SearchAccountsQuery = {
       queryName: 'SearchAccounts',
@@ -126,7 +126,7 @@ El TDD exige probar lo que **no** debe pasar. Sabemos que no se debe poder filtr
     // Validamos que nuestro Handler expulse una excepción explícita (Dominio/Aplicación)
     await expect(searchHandler.execute(query)).rejects.toThrow(/no es filtrable/);
   });
-`
+```
 
 Implementación de la validación:
 En la capa de aplicación (SearchAccountsHandler), definimos un arreglo estricto o un enum con los campos permitidos y validamos antes de delegarlo a Drizzle, garantizando que el error de validación caiga donde esperamos, antes de saturar o fallar en SQL.
