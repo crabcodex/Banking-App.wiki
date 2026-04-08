@@ -2,7 +2,7 @@
 
 El TDD Front-End en este proyecto se enfoca primero en la **integración de la vista completa** usando React Testing Library (RTL). En lugar de testear botoncitos aislados sin valor, testeamos flujos de usuario reales (Mockeando o usando providers como QueryClientProvider y MemoryRouter).
 
-Basándonos en apps/web/src/portals/admin/features/accounts/__tests__/integration/AccountsListPage.test.tsx
+Basándonos en ````apps/web/src/portals/admin/features/accounts/__tests__/integration/AccountsListPage.test.tsx ````
 
 ## FASE 1: La Primera Prueba y Entorno de Simulación (RED)
 
