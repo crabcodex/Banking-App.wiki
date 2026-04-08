@@ -8,7 +8,7 @@ Basándonos en apps/web/src/portals/admin/features/accounts/__tests__/integratio
 
 Para testear una página con dependencias complejas (TanStack Query, React Router, Toasts), creamos un "wrapper de renderizado":
 
-`	sx
+```	tsx
 function renderPage() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -26,10 +26,10 @@ function renderPage() {
     </QueryClientProvider>,
   );
 }
-`
+```
 
 Escribimos la prueba esperando los estados base de la interfaz:
-`	sx
+```	tsx
   it('carga las cuentas automáticamente al entrar', async () => {
     renderPage();
 
@@ -43,7 +43,7 @@ Escribimos la prueba esperando los estados base de la interfaz:
       expect(screen.getByText('Cuenta Cheques')).toBeInTheDocument();
     });
   });
-`
+```
 
 > **Resultado TDD:** [RED] **FALLA.**  AccountsListPage ni siquiera tiene la tabla AccountsTable importada o el hook de useSearchAccounts aún no implementa el fetching. No se renderiza la UI deseada.
 
@@ -51,7 +51,7 @@ Escribimos la prueba esperando los estados base de la interfaz:
 
 Creamos el componente mínimamente viable invocando a useSearchAccounts() y delegando los estados:
 
-`	sx
+```	tsx
 // apps/web/src/portals/admin/features/accounts/pages/AccountsListPage.tsx
 export function AccountsListPage() {
   const query = useSearchAccounts({ limit: 20, offset: 0 }); // Hook que consume el endpoint GET /accounts
@@ -63,7 +63,7 @@ export function AccountsListPage() {
     </div>
   );
 }
-`
+```
 
 > **Resultado TDD:** [GREEN] **PASA.** Al mockear la de red (Ej. usando MSW en tests globales), la cuenta aparece con el Alias "Mi Ahorro" en la pantalla.
 
@@ -71,7 +71,7 @@ export function AccountsListPage() {
 
 El TDD Front-end brilla cuando simulamos interacciones humanas, no solo renders. Simularemos un cambio en un selector (Dropdown) para filtrar por "Tipo de cuenta".
 
-`	sx
+```	tsx
   it('muestra resultados al aplicar un filtro de tipo', async () => {
     const user = userEvent.setup({ delay: null }); // Configuramos la simulación
     renderPage();
@@ -88,7 +88,7 @@ El TDD Front-end brilla cuando simulamos interacciones humanas, no solo renders.
       expect(screen.queryByText('Cuenta Cheques')).not.toBeInTheDocument();
     });
   });
-`
+```
 
 Para que esta prueba pase (Green):
 1. Añadimos estado local a nuestro AccountsListPage para guardar los filtros.
@@ -99,7 +99,7 @@ Para que esta prueba pase (Green):
 
 De la misma manera que tenemos tests de integración para la página de listar cuentas, con TDD validamos las sub-vistas, como nuestro "Empty State" y "Clear Filters".
 
-`	sx
+```	tsx
   it('limpia filtros con botón de limpiar', async () => {
     const user = userEvent.setup({ delay: null });
     renderPage();
@@ -121,7 +121,7 @@ De la misma manera que tenemos tests de integración para la página de listar c
       expect(screen.getByText('Cuenta Cheques')).toBeInTheDocument();
     });
   });
-`
+```
 
 ### Resumen del Flujo Frontend con RTL & TanStack Query
 Tengo garantía de que si alguien borra un <select> o escribe mal una validación de Tanstack Query, **estas pruebas fallarán**.
